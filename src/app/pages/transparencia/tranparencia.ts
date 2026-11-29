@@ -124,23 +124,23 @@ export class App {
   documents = [
     {
       name: 'Ata de Eleição da Diretoria',
-      link: '/downloads/ist_ata_eleicao.pdf'
+      link: '/api/istbrasil.private/documents/ist_ata_eleicao.pdf'
     },
     {
       name: 'Estatuto Social',
-      link: '/downloads/ist_estatuto_social.pdf'
+      link: '/api/istbrasil.private/documents/ist_estatuto_social.pdf'
     },
     {
       name: 'CNPJ',
-      link: '/downloads/ist_cnpj.pdf'
+      link: '/api/istbrasil.private/documents/ist_cnpj.pdf'
     },
     {
       name: 'Utilidade Pública Municipal',
-      link: '/downloads/ist_utilidade_publ_municipal.pdf'
+      link: '/api/istbrasil.private/documents/ist_utilidade_publ_municipal.pdf'
     },
     {
       name: 'Utilidade Pública Estadual',
-      link: '/downloads/ist_utilidade_publ_estadual.pdf'
+      link: '/api/istbrasil.private/documents/ist_utilidade_publ_estadual.pdf'
     }
   ];
 }
