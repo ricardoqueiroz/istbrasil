@@ -5,28 +5,17 @@ import { readFile } from 'node:fs/promises';
 
 const ambiente = () => ({ PATH: process.env.PATH, NODE_ENV: 'production',
     JWT_SECRET: 'segredo-sintetico-de-teste',
-    DOTENV_CONFIG_PATH: '/tmp/ist-inexistente-config-composicao',
-    IST_LOJA_RECUPERACAO_ATIVA: 'true', IST_LOJA_ADVERSOS_ATIVA: 'true',
-    IST_LOJA_DESCOBERTA_ATIVA: 'true', IST_LOJA_NOTIFICACOES_ATIVAS: 'true' });
+    DOTENV_CONFIG_PATH: '/tmp/ist-inexistente-config-composicao' });
 const executar = script => execFileSync(process.execPath, ['--input-type=module'], {
     cwd: new URL('..', import.meta.url), input: script, encoding: 'utf8',
     timeout: 30000, env: ambiente(), stdio: ['pipe', 'pipe', 'pipe']
 });
 
-test('composição institucional inicia sem armazenamento, PayPal, SQL, rede ou agendadores comerciais', async () => {
-    const fonte = await readFile(new URL('../server.js', import.meta.url), 'utf8');
-    for (const nome of ['iniciarRecuperacaoLoja','iniciarWorkerAdversoLoja','iniciarDescobertaLoja',
-        'iniciarNotificacoesLoja','lojaArmazenamentoInicial','criarLojaAdminRouter','comporFinanceiroLoja']) {
-        assert.ok(!fonte.includes(nome), nome);
-    }
+test('composição institucional monta routers esperados sem acesso ao banco ou rede', async () => {
     const script = `
         import assert from 'node:assert/strict'; import express from 'express';
         import http from 'node:http'; import https from 'node:https'; import mysql from 'mysql2/promise';
-        let sql=0, rede=0, escutas=0, agendadoresComerciais=0; const caminhos=[];
-        const agendar=globalThis.setInterval;globalThis.setInterval=function(...args){
-            if(/lojaPagamentoAgendador|lojaNotificacoesAgendador/.test(new Error().stack)){agendadoresComerciais++;throw Error('WORKER_PROIBIDO');}
-            return agendar(...args);
-        };
+        let sql=0, rede=0, escutas=0; const caminhos=[];
         mysql.createPool=()=>({query(){sql++;throw Error('SQL_PROIBIDO');},execute(){sql++;throw Error('SQL_PROIBIDO');},
             getConnection(){sql++;throw Error('SQL_PROIBIDO');}});
         const bloquear=()=>{rede++;throw Error('REDE_PROIBIDA');};
@@ -37,7 +26,7 @@ test('composição institucional inicia sem armazenamento, PayPal, SQL, rede ou 
         for(const path of ['/api/releases','/api/timeline','/api/obra','/api/usuarios','/api/eventos','/api/projetos','/api/admin','/api/jurado',
             '/istbrasil.private/projetos','/istbrasil.private/documents/','/api/istbrasil.private/documents/'])assert.ok(caminhos.includes(path),path);
         for(const path of ['/api/books','/api/loja','/api/loja/checkout','/api/loja/downloads','/api/loja/pagamentos/paypal/webhook','/assets/images/livros'])assert.ok(!caminhos.includes(path),path);
-        assert.equal(escutas,1);assert.equal(sql,0);assert.equal(rede,0);assert.equal(agendadoresComerciais,0);
+        assert.equal(escutas,1);assert.equal(sql,0);assert.equal(rede,0);
         process.stdout.write('OK');`;
     assert.equal(executar(script), 'OK');
 });

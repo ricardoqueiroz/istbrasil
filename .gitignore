@@ -65,11 +65,10 @@ src/app/pages/uikit/
 # Documentos armazenados no servidor
 istbrasil.private/projetos/
 
-# Dados privados e relatorios locais da Loja
+# Dumps SQL privados e conteúdo persistente
 /ist_loja_export.sql
 /istbrasil.private/products/livros/*.pdf
 /npm-audit-local.json
-/docs/loja-d6-f2-resultado-*.json
 
 # IST - conteudo persistente fora do Git
 /istbrasil.private/partituras/
