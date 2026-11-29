@@ -1,6 +1,5 @@
 import { PRIMARY_OUTLET, Routes, UrlSegment, UrlSegmentGroup } from '@angular/router';
 import { AppLayout } from './app/layout/component/app.layout';
-import { Documentation } from './app/pages/documentation/documentation';
 import { Landing } from './app/pages/landing/landing';
 import { Notfound } from './app/pages/notfound/notfound';
 import { InstitutoComponent } from './app/pages/instituto/instituto.component';
