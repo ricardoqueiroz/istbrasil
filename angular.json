@@ -29,10 +29,7 @@
                             {
                                 "glob": "**/*",
                                 "input": "src/assets",
-                                "output": "assets",
-                                "ignore": [
-                                    "loja-recuperacao-bootstrap.js"
-                                ]
+                                "output": "assets"
                             },
                             {
                                 "glob": "**/*",
@@ -64,7 +61,6 @@
                                     "input": "src/assets",
                                     "output": "assets",
                                     "ignore": [
-                                        "loja-recuperacao-bootstrap.js",
                                         "flipbooks/**",
                                         "iconografia/**",
                                         "releases/**"
