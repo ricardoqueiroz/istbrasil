@@ -1,5 +1,5 @@
 import sanitizeHtml from 'sanitize-html';
-import { obterCatalogo, CHAVE_RECUPERACAO_BIBLIOTECA_CODIGO, CHAVE_CONFIRMACAO_COMPRA } from '../config/emailPlaceholders.js';
+import { obterCatalogo } from '../config/emailPlaceholders.js';
 import { sanitizeEmailHtml } from './emailHtmlSanitizer.js';
 
 const REGEX_PLACEHOLDER = /\{\{\s*([a-z][a-z0-9_]*)\s*\}\}/g;
@@ -7,7 +7,6 @@ const REGEX_HREF = /(href\s*=\s*")([^"]*)(")/gi;
 const CHAVES_PROIBIDAS = new Set(['__proto__', 'constructor', 'prototype']);
 const LIMITE_URL = 2048;
 const LIMITE_VALOR = 5000;
-const LIMITE_ITENS_RECIBO = 200000;
 const SEPARADOR_ASSINATURA = '<div style="margin-top: 24px"></div>';
 // Composicao pura nao importa pool/configuracao; carregadores mantem o banco padrao.
 const obterBanco = async (banco) => banco ?? (await import('../config/db.js')).pool;
@@ -83,7 +82,7 @@ const substituirNoHref = (html, catalogo, variaveis) =>
         return abertura + escaparHtml(validarUrl(nome, variaveis[nome])) + fechamento;
     });
 
-const substituirNoConteudo = (html, catalogo, variaveis, recibo = false) =>
+const substituirNoConteudo = (html, catalogo, variaveis) =>
     html.replace(REGEX_PLACEHOLDER, (trecho, nome) => {
         if (catalogo[nome]?.tipo === 'url') {
             throw new EmailComposicaoError(
@@ -92,9 +91,7 @@ const substituirNoConteudo = (html, catalogo, variaveis, recibo = false) =>
                 { nome }
             );
         }
-        const texto = escaparHtml(variaveis[nome]);
-        // Unica expansao especial: texto de itens escapado, nunca HTML fornecido.
-        return recibo && nome === 'itens_compra' ? texto.replace(/\r\n?|\n/g, '<br>') : texto;
+        return escaparHtml(variaveis[nome]);
     });
 
 const substituirNoAssunto = (assunto, catalogo, variaveis) =>
@@ -111,11 +108,8 @@ const substituirNoAssunto = (assunto, catalogo, variaveis) =>
     });
 
 // Converte HTML sanitizado em texto legível; sanitize-html faz a remoção estrutural das tags.
-const gerarTexto = (html, incluirLinks = false) => {
-    const conteudo = incluirLinks
-        ? html.replace(/<a\b[^>]*\bhref="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi, (_trecho, href, rotulo) => `${rotulo} (${href})`)
-        : html;
-    const comQuebras = conteudo
+const gerarTexto = (html) => {
+    const comQuebras = html
         .replace(/<br\s*\/?>/gi, '\n')
         .replace(/<\/(p|div|li|tr|h[1-6])>/gi, '\n')
         .replace(/<\/(table|ul|ol)>/gi, '\n');
@@ -132,31 +126,7 @@ const gerarTexto = (html, incluirLinks = false) => {
         .trim();
 };
 
-const validarContratoRecuperacao = (modelo, html, assunto, catalogo) => {
-    if (modelo.chave !== CHAVE_RECUPERACAO_BIBLIOTECA_CODIGO) return;
-    const marcadores = /\{\{([\s\S]*?)\}\}/g;
-    for (const conteudo of [html, assunto]) {
-        if ([...conteudo.matchAll(marcadores)].some(([, nome]) => !Object.hasOwn(catalogo, nome.trim()))) {
-            throw new EmailComposicaoError('PLACEHOLDER_DESCONHECIDO', 'O modelo contém placeholders fora do catálogo permitido.');
-        }
-        if (/\{\{|\}\}/.test(conteudo.replace(marcadores, ''))) {
-            throw new EmailComposicaoError('MODELO_RECUPERACAO_INVALIDO', 'O modelo contém um marcador incompleto.');
-        }
-    }
-    if (typeof modelo.assunto !== 'string' || !assunto.trim() || /[\r\n\x00-\x1f\x7f]/.test(assunto)
-        || extrairPlaceholders(assunto).has('codigo')) {
-        throw new EmailComposicaoError('ASSUNTO_RECUPERACAO_INVALIDO', 'O assunto deve ser válido e não pode conter o código de acesso.');
-    }
-    const corpo = extrairPlaceholders(html);
-    const visiveis = extrairPlaceholders(sanitizeHtml(html, { allowedTags: [], allowedAttributes: {} }));
-    const ausentes = Object.keys(catalogo).filter(nome => !corpo.has(nome)
-        || (catalogo[nome].tipo === 'texto' && !visiveis.has(nome)));
-    if (ausentes.length) {
-        throw new EmailComposicaoError('PLACEHOLDER_OBRIGATORIO_NO_MODELO', 'O corpo do modelo não contém todos os placeholders obrigatórios.', { placeholders: ausentes });
-    }
-};
-
-const validarVariaveis = (variaveis, recibo = false) => {
+const validarVariaveis = (variaveis) => {
     if (!variaveis || typeof variaveis !== 'object' || Array.isArray(variaveis)) {
         throw new EmailComposicaoError('VARIAVEL_INVALIDA', 'As variáveis devem ser um objeto simples.');
     }
@@ -170,7 +140,7 @@ const validarVariaveis = (variaveis, recibo = false) => {
         if (typeof valor !== 'string') {
             throw new EmailComposicaoError('VARIAVEL_INVALIDA', `O valor de "${nome}" deve ser texto.`, { nome });
         }
-        if (valor.length > (recibo && nome === 'itens_compra' ? LIMITE_ITENS_RECIBO : LIMITE_VALOR)) {
+        if (valor.length > LIMITE_VALOR) {
             throw new EmailComposicaoError('VARIAVEL_INVALIDA', `O valor de "${nome}" excede o tamanho permitido.`, { nome });
         }
         seguras[nome] = valor;
@@ -199,7 +169,6 @@ export const comporEmail = ({ modelo, assinatura = null, variaveis = {}, permiti
     // Normaliza aspas e estrutura, garantindo que a detecção de href opere sobre HTML previsível.
     const htmlModelo = sanitizeEmailHtml(String(modelo.conteudoHtml || ''));
     const assuntoModelo = String(modelo.assunto || '');
-    validarContratoRecuperacao(modelo, htmlModelo, assuntoModelo, catalogo);
 
     const usados = new Set([...extrairPlaceholders(htmlModelo), ...extrairPlaceholders(assuntoModelo)]);
     const desconhecidos = [...usados].filter((nome) => !Object.prototype.hasOwnProperty.call(catalogo, nome));
@@ -211,20 +180,7 @@ export const comporEmail = ({ modelo, assinatura = null, variaveis = {}, permiti
         );
     }
 
-    const recibo = modelo.chave === CHAVE_CONFIRMACAO_COMPRA;
-    if (recibo) {
-        const corpo = extrairPlaceholders(htmlModelo);
-        const visiveis = extrairPlaceholders(sanitizeHtml(htmlModelo, { allowedTags: [], allowedAttributes: {} }));
-        if (/\{\{|\}\}/.test((htmlModelo + assuntoModelo).replace(REGEX_PLACEHOLDER, '')))
-            throw new EmailComposicaoError('MODELO_RECIBO_INVALIDO', 'Marcador inválido no recibo.');
-        if (Object.keys(catalogo).some(nome => !corpo.has(nome) || (catalogo[nome].tipo === 'texto' && !visiveis.has(nome))))
-            throw new EmailComposicaoError('PLACEHOLDER_OBRIGATORIO_NO_MODELO', 'O recibo exige todos os placeholders no corpo.');
-        if (!assuntoModelo.trim() || /[\r\n\x00-\x1f\x7f]/.test(assuntoModelo))
-            throw new EmailComposicaoError('ASSUNTO_RECIBO_INVALIDO', 'Assunto inválido.');
-        if (!assinatura?.ativo || !sanitizeHtml(String(assinatura.conteudoHtml || ''), { allowedTags: [], allowedAttributes: {} }).trim())
-            throw new EmailComposicaoError('ASSINATURA_RECIBO_INVALIDA', 'O recibo exige assinatura administrativa ativa.');
-    }
-    const fornecidas = validarVariaveis(variaveis, recibo);
+    const fornecidas = validarVariaveis(variaveis);
     const ausentes = [...usados].filter((nome) => !Object.prototype.hasOwnProperty.call(fornecidas, nome));
     if (ausentes.length) {
         throw new EmailComposicaoError(
@@ -243,22 +199,12 @@ export const comporEmail = ({ modelo, assinatura = null, variaveis = {}, permiti
         );
     }
 
-    const recuperacaoCodigo = modelo.chave === CHAVE_RECUPERACAO_BIBLIOTECA_CODIGO;
-    if ((recuperacaoCodigo || recibo) && Object.values(fornecidas).some(valor => !valor.trim())) {
-        throw new EmailComposicaoError('VARIAVEL_INVALIDA', 'Os placeholders obrigatórios precisam de valores não vazios.');
-    }
     const assunto = substituirNoAssunto(assuntoModelo, catalogo, fornecidas);
-    if (recuperacaoCodigo && assunto.includes(fornecidas.codigo)) {
-        throw new EmailComposicaoError('ASSUNTO_RECUPERACAO_INVALIDO', 'O assunto não pode conter o código de acesso.');
-    }
-    let html = substituirNoConteudo(substituirNoHref(htmlModelo, catalogo, fornecidas), catalogo, fornecidas, recibo);
+    let html = substituirNoConteudo(substituirNoHref(htmlModelo, catalogo, fornecidas), catalogo, fornecidas);
 
     if (assinatura) {
         if (assinatura.ativo) {
             const htmlAssinatura = sanitizeEmailHtml(String(assinatura.conteudoHtml || ''));
-            if ((recuperacaoCodigo || recibo) && /\{\{|\}\}/.test(htmlAssinatura)) {
-                throw new EmailComposicaoError('PLACEHOLDER_NA_ASSINATURA', 'Os placeholders devem estar no modelo, não na assinatura.');
-            }
             html += SEPARADOR_ASSINATURA + htmlAssinatura;
         } else {
             avisos.push({ codigo: 'assinatura_inativa', mensagem: 'A assinatura associada está inativa e não foi incluída.' });
@@ -270,7 +216,7 @@ export const comporEmail = ({ modelo, assinatura = null, variaveis = {}, permiti
         throw new EmailComposicaoError('CONTEUDO_FINAL_VAZIO', 'O conteúdo final ficou vazio após a sanitização.');
     }
 
-    return { assunto, html, text: gerarTexto(html, recuperacaoCodigo || recibo), avisos };
+    return { assunto, html, text: gerarTexto(html), avisos };
 };
 
 const mapearModelo = (linha) => ({
@@ -345,8 +291,6 @@ export const obterPlaceholdersDoModelo = async (idModelo, { db: banco } = {}) =>
     if (!catalogo) {
         throw new EmailComposicaoError('SEM_CATALOGO', `Não há catálogo de placeholders para a chave "${modelo.chave}".`);
     }
-
-    validarContratoRecuperacao(modelo, sanitizeEmailHtml(String(modelo.conteudoHtml || '')), String(modelo.assunto || ''), catalogo);
 
     const usados = [
         ...new Set([
