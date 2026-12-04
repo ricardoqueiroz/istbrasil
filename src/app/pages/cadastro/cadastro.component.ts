@@ -16,6 +16,7 @@ import { CadastroTipo, isCadastroTipo } from './models/cadastro.model';
 import { CadastroStateService } from './services/cadastro-state.service';
 import { EnderecoService } from 'src/app/shared/endereco.service';
 import { sha256 } from 'src/app/shared/crypto.util';
+import { RecaptchaLoginError, RecaptchaV3Service } from 'src/app/shared/recaptcha-v3.service';
 import { AuthService, UsuarioLogado } from 'src/app/shared/auth.service';
 import { filter, take } from 'rxjs';
 
@@ -228,6 +229,9 @@ const UFS: UfOption[] = [
 
         <p-dialog header="Entrar com cadastro existente" [(visible)]="dialogLoginExistenteVisivel" [modal]="true" [closable]="!autenticandoContaExistente" [style]="{ width: 'min(92vw, 32rem)' }">
             <form class="public-form" (ngSubmit)="autenticarContaExistente()" novalidate>
+                <div *ngIf="mensagem && tipoMensagem === 'error'" role="alert" class="mb-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+                    {{ mensagem }}
+                </div>
                 <p class="mb-5 text-sm text-surface-600 dark:text-surface-300">Informe as credenciais da sua conta no Instituto Sebastião Tapajós.</p>
                 <div class="mb-4">
                     <label for="emailContaExistente" class="mb-2 block text-sm font-medium text-surface-700 dark:text-surface-200">E-mail</label>
@@ -239,7 +243,7 @@ const UFS: UfOption[] = [
                 </div>
                 <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-end">
                     <button pButton type="button" label="Cancelar" class="p-button-outlined" (click)="dialogLoginExistenteVisivel = false" [disabled]="autenticandoContaExistente"></button>
-                    <button pButton type="submit" label="Continuar" icon="pi pi-sign-in" [loading]="autenticandoContaExistente"></button>
+                    <button pButton type="submit" label="Continuar" icon="pi pi-sign-in" [loading]="autenticandoContaExistente" [disabled]="autenticandoContaExistente"></button>
                 </div>
             </form>
         </p-dialog>
@@ -290,6 +294,7 @@ const UFS: UfOption[] = [
 export class CadastroComponent implements OnInit {
     readonly passwordToggleAccessibility = passwordToggleAccessibility;
     private readonly injector = inject(Injector);
+    private readonly recaptcha = inject(RecaptchaV3Service);
     isLoading = false;
     private cargosSolicitados = false;
     cadastroBasicoConcluido = false;
@@ -543,11 +548,12 @@ export class CadastroComponent implements OnInit {
 
         try {
             const senhaCriptografada = await sha256(senha);
+            const recaptchaToken = await this.recaptcha.gerarTokenLogin();
             const response = await fetch('/api/usuarios/login', {
                 method: 'POST',
                 credentials: 'include',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email, senha: senhaCriptografada, manterConectado: false })
+                body: JSON.stringify({ email, senha: senhaCriptografada, manterConectado: false, recaptchaToken })
             });
             const data = await response.json().catch(() => ({}));
 
@@ -574,9 +580,9 @@ export class CadastroComponent implements OnInit {
 
             this.tipoMensagem = 'error';
             this.mensagem = 'Esta conta não pode aderir ao Festival por este fluxo.';
-        } catch {
+        } catch (error) {
             this.tipoMensagem = 'error';
-            this.mensagem = 'Não foi possível autenticar a conta. Tente novamente.';
+            this.mensagem = error instanceof RecaptchaLoginError ? error.message : 'Não foi possível autenticar a conta. Tente novamente.';
         } finally {
             this.autenticandoContaExistente = false;
         }

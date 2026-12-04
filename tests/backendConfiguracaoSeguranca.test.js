@@ -54,8 +54,20 @@ for (const [nome, variaveis, secure] of [
     ['desenvolvimento com false', { NODE_ENV: 'development', COOKIE_SECURE: 'false' }, false],
     ['produção com false explícito', { NODE_ENV: 'production', COOKIE_SECURE: 'false' }, false]
 ]) {
-    test(`login e middleware compartilham JWT e cookie: ${nome}`, async () => {
+    test(`login e middleware compartilham JWT e cookie: ${nome}`, async (t) => {
         ambiente({ ...variaveis, JWT_SECRET: 'segredo-sintetico' });
+        t.mock.method(globalThis, 'fetch', async () => Response.json({
+            success: true, action: 'login', score: 0.5, hostname: 'localhost'
+        }));
+        const configuracao = { RECAPTCHA_V3_SECRET_KEY: 'chave-ficticia', RECAPTCHA_V3_ALLOWED_HOSTNAMES: 'localhost' };
+        for (const [nomeVar, valor] of Object.entries(configuracao)) {
+            const anterior = process.env[nomeVar];
+            t.after(() => {
+                if (anterior === undefined) delete process.env[nomeVar];
+                else process.env[nomeVar] = anterior;
+            });
+            process.env[nomeVar] = valor;
+        }
         const { default: controller } = await import('../src/controllers/usuariosController.js');
         const { autenticarUsuario } = await import('../src/middlewares/authMiddleware.js');
         pool.query = async () => [[{ id_usuario: 7, id_tipo_usuario: 3, nome: 'Pessoa', senha: 'hash', foto: null }]];
@@ -63,7 +75,7 @@ for (const [nome, variaveis, secure] of [
         let cookie;
         const res = { cookie(nomeCookie, valor, opcoes) { cookie = { nomeCookie, valor, opcoes }; },
             status(codigo) { this.codigo = codigo; return this; }, json() { return this; } };
-        await controller.login({ body: { email: 'pessoa@example.org', senha: 'senha' } }, res);
+        await controller.login({ body: { email: 'pessoa@example.org', senha: 'senha', recaptchaToken: 'token-ficticio' } }, res);
         assert.equal(res.codigo, 200);
         assert.equal(cookie.opcoes.secure, secure); assert.equal(cookie.opcoes.httpOnly, true);
         assert.equal(cookie.opcoes.sameSite, 'lax'); assert.equal(cookie.opcoes.maxAge, 86400000);

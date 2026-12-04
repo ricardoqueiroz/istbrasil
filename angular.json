@@ -77,6 +77,36 @@
                                 }
                             ]
                         },
+                        "homologation": {
+                            "fileReplacements": [
+                                {
+                                    "replace": "src/environments/environment.ts",
+                                    "with": "src/environments/environment.homolog.ts"
+                                }
+                            ],
+                            "outputHashing": "all",
+                            "assets": [
+                                {
+                                    "glob": "**/*",
+                                    "input": "src/assets",
+                                    "output": "assets",
+                                    "ignore": [
+                                        "flipbooks/**",
+                                        "iconografia/**",
+                                        "releases/**"
+                                    ]
+                                },
+                                {
+                                    "glob": "**/*",
+                                    "input": "src/assets/images/eventos",
+                                    "output": "assets/images/eventos"
+                                },
+                                {
+                                    "glob": "**/*",
+                                    "input": "public"
+                                }
+                            ]
+                        },
                         "development": {
                             "optimization": false,
                             "extractLicenses": false,

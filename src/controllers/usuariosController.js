@@ -15,6 +15,7 @@ import {
     sendStoredProfilePhoto
 } from '../services/profilePhotoService.js';
 import { validarVideoConcorrente } from '../services/concorrenteVideoService.js';
+import { verificarRecaptchaLogin } from '../services/recaptchaV3Service.js';
 import {
     cpfValido,
     dataNascimentoValida,
@@ -71,10 +72,19 @@ const definirCookieSessao = (res, usuario, maxAgeMs) => {
 
 // A senha chega já em SHA-256 (calculada no front); o backend aplica bcrypt por cima antes de comparar/gravar
 const login = async (req, res) => {
-    const { email, senha, id_tipo_usuario, manterConectado } = req.body;
+    const { email, senha, manterConectado, recaptchaToken } = req.body ?? {};
 
-    if (!email || !senha) {
+    if (typeof email !== 'string' || !email.trim() || typeof senha !== 'string' || !senha.trim()) {
         return res.status(400).json({ message: 'Informe e-mail e senha para continuar.' });
+    }
+
+    const recaptcha = await verificarRecaptchaLogin(recaptchaToken);
+    if (recaptcha.status !== 200) {
+        console.warn('reCAPTCHA de login recusado:', recaptcha.categoria);
+        const message = recaptcha.status === 403
+            ? 'Não foi possível validar a segurança da tentativa. Tente novamente.'
+            : 'A verificação de segurança está indisponível no momento. Tente novamente.';
+        return res.status(recaptcha.status).json({ message });
     }
 
     try {
@@ -102,8 +112,8 @@ const login = async (req, res) => {
             nome: usuario.nome,
             foto_url: buildProfilePhotoUrl(usuario.foto)
         });
-    } catch (error) {
-        console.error('Erro no login de usuário:', error);
+    } catch {
+        console.error('Erro no login de usuário: falha interna de autenticação.');
         return res.status(500).json({ message: 'Não foi possível processar a solicitação no momento.' });
     }
 };

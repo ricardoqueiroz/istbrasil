@@ -7,6 +7,7 @@ import { ButtonModule } from 'primeng/button';
 import { CheckboxModule } from 'primeng/checkbox';
 import { InputTextModule } from 'primeng/inputtext';
 import { PasswordModule } from 'primeng/password';
+import { RecaptchaLoginError, RecaptchaV3Service } from 'src/app/shared/recaptcha-v3.service';
 import { AuthService } from 'src/app/shared/auth.service';
 
 @Component({
@@ -99,6 +100,7 @@ export class DiretoriaLoginComponent {
 
     constructor(
         private readonly router: Router,
+        private readonly recaptcha: RecaptchaV3Service,
         private readonly authService: AuthService
     ) {}
 
@@ -120,6 +122,8 @@ export class DiretoriaLoginComponent {
     }
 
     async login(): Promise<void> {
+        if (this.isLoading) return;
+
         this.mensagem = '';
 
         if (!this.validarCampos()) {
@@ -132,8 +136,12 @@ export class DiretoriaLoginComponent {
         this.tipoMensagem = 'info';
         this.mensagem = 'Consultando banco de dados...';
 
+        const email = this.email.trim();
+        const idTipoUsuario = Number(this.idTipoUsuario);
+        const manterConectado = this.manterConectado;
         try {
             const senhaCriptografada = await this.criptografarSenha(this.password);
+            const recaptchaToken = await this.recaptcha.gerarTokenLogin();
 
             const response = await fetch('/api/usuarios/login', {
                 method: 'POST',
@@ -142,10 +150,11 @@ export class DiretoriaLoginComponent {
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({
-                    id_tipo_usuario: Number(this.idTipoUsuario),
-                    email: this.email.trim(),
+                    id_tipo_usuario: idTipoUsuario,
+                    email,
                     senha: senhaCriptografada,
-                    manterConectado: this.manterConectado
+                    manterConectado,
+                    recaptchaToken
                 })
             });
 
@@ -163,7 +172,7 @@ export class DiretoriaLoginComponent {
             await this.router.navigate(['/cadastro/diretoria/cadastro']);
         } catch (error) {
             this.tipoMensagem = 'error';
-            this.mensagem = 'Erro ao consultar o banco de dados. Tente novamente.';
+            this.mensagem = error instanceof RecaptchaLoginError ? error.message : 'Erro ao consultar o banco de dados. Tente novamente.';
         } finally {
             this.isLoading = false;
         }
