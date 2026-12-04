@@ -1,0 +1,200 @@
+@media (min-width: 1024px) {
+    .institutional-container {
+        width: calc(100% - 4rem);
+        max-width: var(--institutional-content-width);
+        margin-inline: auto;
+        padding-inline: 0;
+    }
+
+    .layout-topbar,
+    .layout-wrapper.institutional-layout .layout-main-container {
+        padding-inline: 0;
+    }
+}
+
+.institutional-layout .legal-block {
+    margin: 20px 30px;
+}
+
+@media (width < 1024px) {
+    .institutional-page,
+    .institutional-layout {
+        --institutional-inset: 16px;
+        --institutional-h1: 26px;
+        --institutional-h2: 22px;
+        --institutional-h3: 18px;
+        --institutional-text: 16px;
+        --institutional-small: 14px;
+    }
+
+    .institutional-page {
+        padding-block: 4rem 0;
+    }
+
+    .layout-wrapper.institutional-layout {
+        .layout-main-container {
+            padding: 4rem 0 0;
+        }
+
+        .layout-main {
+            min-width: 0;
+            padding: 0;
+        }
+    }
+
+    :is(.institutional-page, .institutional-layout .layout-main) {
+        :where(h1, h2, h3, p, .prose, button, .p-button, label, iframe, img) {
+            &:not(app-topbar *, footer-widget *) {
+                overflow-wrap: anywhere;
+            }
+        }
+
+        h1:not(app-topbar *, footer-widget *) {
+            font-size: var(--institutional-h1);
+            line-height: 1.2;
+        }
+
+        h2:not(app-topbar *, footer-widget *) {
+            font-size: var(--institutional-h2);
+            line-height: 1.25;
+        }
+
+        h3:not(app-topbar *, footer-widget *) {
+            font-size: var(--institutional-h3);
+            line-height: 1.3;
+        }
+
+        :is(p, .prose):not(app-topbar *, footer-widget *) {
+            font-size: var(--institutional-text);
+            line-height: 1.5;
+        }
+
+        :is(.text-sm, label):not(app-topbar *, footer-widget *) {
+            font-size: var(--institutional-small);
+        }
+
+        :is(button, .p-button):not(app-topbar *, footer-widget *, app-flipbook *) {
+            min-height: 44px;
+            font-size: var(--institutional-small);
+        }
+
+        :is(img, iframe):not(app-topbar *, footer-widget *, app-flipbook *) {
+            max-width: 100% !important;
+        }
+
+        .institutional-container:not(app-topbar *, footer-widget *) {
+            width: auto;
+            margin-inline: 0;
+            padding-inline: var(--institutional-inset);
+        }
+
+        .ist-background {
+            margin: 0 0 var(--institutional-inset);
+            clip-path: none;
+            border-radius: 0;
+
+            > .institutional-container {
+                padding-block: var(--institutional-inset);
+            }
+
+            img {
+                width: auto;
+                height: clamp(48px, 10vw, 76px);
+                object-fit: contain;
+            }
+
+            p {
+                font-size: var(--institutional-small);
+                margin-bottom: 0;
+            }
+        }
+
+        .legal-block {
+            margin: 12px 0;
+        }
+
+        .prose,
+        .text-justify {
+            text-align: left;
+            overflow-wrap: anywhere;
+        }
+
+        :is(.prose, p) :is(ol, ul),
+        .prose > :is(ol, ul) {
+            padding-inline-start: 1.25em;
+        }
+
+        .min-h-screen,
+        &.min-h-screen {
+            min-height: 0;
+        }
+
+        :is(.pb-20, .pb-12):not(footer-widget *) {
+            padding-bottom: var(--institutional-inset);
+        }
+
+        :is(.gap-12, .gap-8):not(footer-widget *) {
+            gap: var(--institutional-inset);
+        }
+
+        :is(.py-16, .py-20, .py-12):not(footer-widget *) {
+            padding-block: var(--institutional-inset);
+        }
+
+        :is(.mb-12, .mb-10, .mb-8):not(footer-widget *) {
+            margin-bottom: var(--institutional-inset);
+        }
+
+        :is(main section, main > p-accordion):is(.p-6, .p-8, .md\\:p-10) {
+            padding: var(--institutional-inset);
+        }
+
+        :is(.grid, .flex) > :is(div, section, article, aside):not(app-topbar *, footer-widget *) {
+            min-width: 0;
+        }
+
+        .p-datatable-table-container {
+            max-width: 100%;
+            overflow-x: auto;
+        }
+
+        .p-paginator {
+            flex-wrap: wrap;
+        }
+
+        form :is(input, textarea, p-select) {
+            max-width: 100%;
+        }
+    }
+
+    .institutional-page {
+        header[class*='mt-[50px]'] {
+            margin-top: 0;
+        }
+
+        header:not(.ist-background) {
+            padding-bottom: var(--institutional-inset);
+        }
+
+        main[class*='-mt-8'] {
+            margin-top: var(--institutional-inset);
+        }
+    }
+
+    .institutional-layout .layout-main > router-outlet + * {
+        display: block;
+        min-width: 0;
+    }
+}
+
+@media (768px <= width < 1024px) {
+    .institutional-page,
+    .institutional-layout {
+        --institutional-inset: 24px;
+        --institutional-h1: 32px;
+        --institutional-h2: 26px;
+        --institutional-h3: 20px;
+        --institutional-text: 17px;
+        --institutional-small: 15px;
+    }
+}

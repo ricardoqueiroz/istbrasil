@@ -10,9 +10,9 @@ import { InputTextModule } from 'primeng/inputtext';
     standalone: true,
     imports: [CommonModule, FormsModule, RouterLink, ButtonModule, InputTextModule],
     template: `
-        <div class="flex items-center justify-center py-12 px-4">
-            <div class="w-full max-w-xl rounded-3xl border border-surface-200 bg-white p-8 shadow-2xl dark:border-surface-700 dark:bg-surface-900">
-                <div class="mb-8 text-center">
+        <div class="public-form public-form-shell flex items-center justify-center py-12 px-4">
+            <div class="public-form-card w-full max-w-xl rounded-3xl border border-surface-200 bg-white p-8 shadow-2xl dark:border-surface-700 dark:bg-surface-900">
+                <div class="public-form-heading mb-8 text-center">
                     <h1 class="text-3xl font-semibold text-surface-900 dark:text-white">Esqueci a Senha</h1>
                     <p class="mt-2 text-sm text-surface-500">Informe seu e-mail para receber o link de redefinição.</p>
                 </div>
@@ -28,7 +28,7 @@ import { InputTextModule } from 'primeng/inputtext';
                 <form (ngSubmit)="enviar()" novalidate>
                     <div class="mb-5">
                         <label for="email" class="mb-2 block text-sm font-medium text-surface-700 dark:text-surface-200">E-mail</label>
-                        <input id="email" pInputText type="email" name="email" [(ngModel)]="email" placeholder="Digite seu e-mail cadastrado" class="w-full" required />
+                        <input id="email" pInputText type="email" name="email" autocomplete="email" [(ngModel)]="email" placeholder="Digite seu e-mail cadastrado" class="w-full" required />
                     </div>
 
                     <button pButton type="submit" label="Enviar link de redefinição" class="w-full" [disabled]="isLoading"></button>

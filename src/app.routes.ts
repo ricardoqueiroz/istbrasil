@@ -26,6 +26,7 @@ export const appRoutes: Routes = [
     {
         path: 'disclaimers',
         component: AppLayout,
+        data: { institutional: true },
         children: [
             {
                 path: 'brandpolicy',
@@ -48,6 +49,7 @@ export const appRoutes: Routes = [
     {
         path: 'instituto',
         component: AppLayout,
+        data: { institutional: true },
         children: [
             { path: '', component: InstitutoComponent }
         ]
@@ -55,6 +57,7 @@ export const appRoutes: Routes = [
     {
         path: 'transparencia',
         component: AppLayout,
+        data: { institutional: true },
         children: [
             { path: '', component: TransparenciaComponent }
         ]
@@ -62,6 +65,7 @@ export const appRoutes: Routes = [
     {
         path: 'localizacao',
         component: AppLayout,
+        data: { institutional: true },
         children: [
             { path: '', component: LocalizacaoComponent }
         ]
@@ -69,6 +73,7 @@ export const appRoutes: Routes = [
     {
         path: 'fale-conosco',
         component: AppLayout,
+        data: { institutional: true },
         children: [
             {
                 path: '',
@@ -79,6 +84,7 @@ export const appRoutes: Routes = [
     {
         path: 'editora',
         component: AppLayout,
+        data: { institutional: true },
         children: [
             { path: '', component: EditoraComponent }
         ]
@@ -117,6 +123,7 @@ export const appRoutes: Routes = [
     {
         path: 'patrono',
         component: AppLayout,
+        data: { institutional: true },
         children: [
             { path: 'biografia', loadComponent: () => import('./app/pages/patrono/biografia/biografia').then(m => m.BiografiaComponent) },
             { path: 'discografia', loadComponent: () => import('./app/pages/patrono/discografia/discografia.component').then(m => m.DiscografiaComponent) },
@@ -126,6 +133,7 @@ export const appRoutes: Routes = [
     {
         path: 'flipbooks',
         component: AppLayout,
+        data: { institutional: true },
         children: [
             {
                 path: 'book01',
@@ -142,6 +150,7 @@ export const appRoutes: Routes = [
                 path: 'usuarios',
                 loadComponent: () => import('./app/pages/cadastro/cadastro.component').then(m => m.CadastroComponent),
                 data: {
+                    publicForm: true,
                     cadastroTipo: 'externo',
                     idTipoUsuario: TIPO_USUARIO_MAP.externo
                 }
@@ -151,6 +160,7 @@ export const appRoutes: Routes = [
                 path: 'concorrente',
                 loadComponent: () => import('./app/pages/cadastro/cadastro.component').then(m => m.CadastroComponent),
                 data: {
+                    publicForm: true,
                     cadastroTipo: 'concorrente',
                     idTipoUsuario: TIPO_USUARIO_MAP.concorrente
                 }
@@ -200,35 +210,35 @@ export const appRoutes: Routes = [
                     perfilTipoId: TIPO_USUARIO_MAP.colaborador
                 }
             },
-            { path: 'diretoria/login', component: DiretoriaLoginComponent },
+            { path: 'diretoria/login', component: DiretoriaLoginComponent, data: { publicForm: true } },
         ]
     },
     {
         path: 'login',
         component: AppLayout,
         children: [
-            { path: '', loadComponent: () => import('./app/pages/login/login.component').then(m => m.LoginComponent) }
+            { path: '', data: { publicForm: true }, loadComponent: () => import('./app/pages/login/login.component').then(m => m.LoginComponent) }
         ]
     },
     {
         path: 'confirmar-email',
         component: AppLayout,
         children: [
-            { path: '', loadComponent: () => import('./app/pages/confirmar-email/confirmar-email.component').then(m => m.ConfirmarEmailComponent) }
+            { path: '', data: { publicForm: true }, loadComponent: () => import('./app/pages/confirmar-email/confirmar-email.component').then(m => m.ConfirmarEmailComponent) }
         ]
     },
     {
         path: 'redefinir-senha',
         component: AppLayout,
         children: [
-            { path: '', loadComponent: () => import('./app/pages/redefinir-senha/redefinir-senha.component').then(m => m.RedefinirSenhaComponent) }
+            { path: '', data: { publicForm: true }, loadComponent: () => import('./app/pages/redefinir-senha/redefinir-senha.component').then(m => m.RedefinirSenhaComponent) }
         ]
     },
     {
         path: 'esqueci-senha',
         component: AppLayout,
         children: [
-            { path: '', loadComponent: () => import('./app/pages/esqueci-senha/esqueci-senha.component').then(m => m.EsqueciSenhaComponent) }
+            { path: '', data: { publicForm: true }, loadComponent: () => import('./app/pages/esqueci-senha/esqueci-senha.component').then(m => m.EsqueciSenhaComponent) }
         ]
     },
     {

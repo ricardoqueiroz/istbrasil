@@ -1,4 +1,4 @@
-<div class="card">
+<div class="institutional-container card">
     <h5>Obras Musicais</h5>
     <p-table #dt [value]="obras" [rows]="rows" [paginator]="true" [totalRecords]="totalRecords"
              [loading]="loading" (onLazyLoad)="loadObras($event)" [lazy]="true"
@@ -49,5 +49,4 @@
             </tr>
         </ng-template>
     </p-table>
-    <footer-widget></footer-widget>
 </div>

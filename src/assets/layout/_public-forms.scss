@@ -1,0 +1,194 @@
+@use './mixins' as *;
+
+.layout-public-form {
+    .layout-main-container {
+        min-height: 0;
+    }
+
+    .layout-main {
+        padding-bottom: 0;
+    }
+}
+
+@media (width < 1024px) {
+    .layout-public-form {
+        .layout-main-container {
+            padding: 4rem 0 0;
+        }
+
+        .layout-main {
+            min-width: 0;
+        }
+    }
+
+    .public-form {
+        --public-form-inset: 12px;
+        --public-form-title: 24px;
+
+        &.public-form-shell,
+        &.auth-demo {
+            padding: var(--public-form-inset);
+        }
+
+        .public-form-card {
+            min-width: 0;
+            padding: var(--public-form-inset);
+            border-radius: 16px;
+            box-shadow: 0 3px 12px rgb(0 0 0 / 8%);
+        }
+
+        :is(h1, .public-form-title) {
+            font-size: var(--public-form-title);
+            line-height: 1.2;
+        }
+
+        .public-form-heading {
+            margin-bottom: 16px;
+        }
+
+        .public-form-summary {
+            overflow-wrap: anywhere;
+        }
+
+        :is(form, .auth-demo-card) {
+            :is(label, .text-sm) {
+                font-size: 14px;
+                line-height: 1.4;
+            }
+
+            :is(input:not([type='hidden'], [type='checkbox']), textarea, .p-select) {
+                min-height: 44px;
+                min-width: 0;
+                max-width: 100%;
+                font-size: 16px;
+            }
+
+            .p-select :is(.p-select-label, [role='combobox']) {
+                font-size: 16px;
+            }
+
+            :is(p-password, p-datepicker) {
+                min-width: 0;
+                max-width: 100%;
+            }
+
+            :is(button.p-button, a.p-button) {
+                min-height: 44px;
+                font-size: 16px;
+            }
+
+            .p-password:has(.p-password-toggle-mask-icon) input {
+                padding-inline-end: 44px;
+            }
+
+            .p-password .p-password-toggle-mask-icon {
+                inset-inline-end: 0;
+                width: 44px;
+                height: 44px;
+                padding: 13px;
+                margin-top: -22px;
+            }
+
+            :is(input, textarea, button, a, [tabindex]):focus-visible {
+                @include focused();
+            }
+
+            > .mb-5 {
+                margin-bottom: 16px;
+            }
+
+            :is(.grid, .flex) > div {
+                min-width: 0;
+            }
+        }
+
+        a.p-button {
+            min-height: 44px;
+            font-size: 16px;
+        }
+
+        .public-form-options {
+            flex-wrap: wrap;
+            column-gap: 12px;
+            row-gap: 0;
+
+            :is(label, a) {
+                display: inline-flex;
+                align-items: center;
+                min-height: 44px;
+            }
+        }
+
+        &.auth-demo {
+            --auth-frame-radius: 20px;
+            --auth-card-radius: 16px;
+            min-height: 0;
+
+            > div,
+            > div > div {
+                width: 100%;
+                max-width: 36rem;
+            }
+
+            .public-form-heading svg {
+                margin-bottom: 12px;
+            }
+
+            .auth-demo-card {
+                input:not([type='checkbox']) {
+                    width: 100%;
+                    margin-bottom: 16px;
+                }
+
+                .public-form-options {
+                    margin-bottom: 16px;
+                }
+            }
+        }
+    }
+
+    .app-dark .public-form {
+        .public-form-card {
+            background: var(--color-slate-900);
+            color: var(--color-slate-100);
+            border-color: var(--color-slate-700);
+        }
+
+        .public-form-heading :is(.text-surface-500, .text-muted-color) {
+            color: var(--color-slate-300);
+        }
+    }
+
+    .institutional-layout .layout-main .public-form {
+        > header h1 {
+            font-size: var(--public-form-title);
+        }
+
+        > main.institutional-container {
+            padding-inline: var(--public-form-inset);
+        }
+
+        .public-form-card {
+            padding: var(--public-form-inset);
+        }
+
+        form .p-button {
+            font-size: 16px;
+        }
+
+        form label {
+            font-size: 14px;
+        }
+
+        form > div + div {
+            margin-top: 16px;
+        }
+    }
+}
+
+@media (768px <= width < 1024px) {
+    .public-form {
+        --public-form-inset: 24px;
+        --public-form-title: 28px;
+    }
+}

@@ -8,12 +8,11 @@ import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { TextareaModule } from 'primeng/textarea';
 import { ToastModule } from 'primeng/toast';
-import { FooterWidget } from 'src/app/shared/footer';
 
 @Component({
   selector: 'app-fale-conosco',
   standalone: true,
-  imports: [FormsModule, ButtonModule, InputTextModule, SelectModule, TextareaModule, ToastModule, FooterWidget],
+  imports: [FormsModule, ButtonModule, InputTextModule, SelectModule, TextareaModule, ToastModule],
   providers: [MessageService],
   templateUrl: './fale-conosco.html',
   styleUrls: ['./fale-conosco.scss']

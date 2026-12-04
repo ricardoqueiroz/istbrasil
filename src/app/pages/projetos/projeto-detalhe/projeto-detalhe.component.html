@@ -1,6 +1,6 @@
-<div class="projeto-pagina">
-  <app-topbar [showMenuButton]="false"></app-topbar>
-  <main class="projeto-container" [attr.aria-busy]="carregando">
+<div class="institutional-page projeto-pagina">
+  <app-topbar></app-topbar>
+  <main class="projeto-container institutional-container" [attr.aria-busy]="carregando">
     <a routerLink="/projetos" class="projeto-voltar"><i class="pi pi-arrow-left" aria-hidden="true"></i> Voltar aos projetos</a>
     <div *ngIf="carregando" role="status" aria-label="Carregando projeto" class="projeto-estado"><p-skeleton height="20rem"></p-skeleton></div>
     <div *ngIf="naoEncontrado" role="status" class="projeto-estado"><h1>Projeto não encontrado</h1><p>O projeto solicitado não está disponível.</p></div>

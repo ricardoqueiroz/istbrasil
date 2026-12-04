@@ -1,3 +1,4 @@
+import { passwordToggleAccessibility } from 'src/app/shared/password-toggle-accessibility';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -13,9 +14,9 @@ type Estado = 'verificando' | 'valido' | 'expirado' | 'invalido';
     standalone: true,
     imports: [CommonModule, FormsModule, RouterLink, ButtonModule, PasswordModule],
     template: `
-        <div class="flex items-center justify-center py-12 px-4">
-            <div class="w-full max-w-xl rounded-3xl border border-surface-200 bg-white p-8 shadow-2xl dark:border-surface-700 dark:bg-surface-900">
-                <div class="mb-8 text-center">
+        <div class="public-form public-form-shell flex items-center justify-center py-12 px-4">
+            <div class="public-form-card w-full max-w-xl rounded-3xl border border-surface-200 bg-white p-8 shadow-2xl dark:border-surface-700 dark:bg-surface-900">
+                <div class="public-form-heading mb-8 text-center">
                     <h1 class="text-3xl font-semibold text-surface-900 dark:text-white">Redefinir Senha</h1>
                 </div>
 
@@ -40,12 +41,12 @@ type Estado = 'verificando' | 'valido' | 'expirado' | 'invalido';
 
                     <div class="mb-5">
                         <label for="novaSenha" class="mb-2 block text-sm font-medium text-surface-700 dark:text-surface-200">Nova senha</label>
-                        <p-password id="novaSenha" name="novaSenha" [(ngModel)]="novaSenha" [toggleMask]="true" styleClass="w-full" inputStyleClass="w-full" placeholder="Mínimo 8 caracteres"></p-password>
+                        <p-password [pt]="passwordToggleAccessibility" inputId="novaSenha" name="novaSenha" [(ngModel)]="novaSenha" [toggleMask]="true" styleClass="w-full" inputStyleClass="w-full" placeholder="Mínimo 8 caracteres" autocomplete="new-password"></p-password>
                     </div>
 
                     <div class="mb-5">
                         <label for="confirmarSenha" class="mb-2 block text-sm font-medium text-surface-700 dark:text-surface-200">Confirme a nova senha</label>
-                        <p-password id="confirmarSenha" name="confirmarSenha" [(ngModel)]="confirmarSenha" [toggleMask]="true" [feedback]="false" styleClass="w-full" inputStyleClass="w-full" placeholder="Repita a senha"></p-password>
+                        <p-password [pt]="passwordToggleAccessibility" inputId="confirmarSenha" name="confirmarSenha" [(ngModel)]="confirmarSenha" [toggleMask]="true" [feedback]="false" styleClass="w-full" inputStyleClass="w-full" placeholder="Repita a senha" autocomplete="new-password"></p-password>
                     </div>
 
                     <button pButton type="submit" label="Redefinir senha" class="w-full" [disabled]="isLoading"></button>
@@ -55,6 +56,7 @@ type Estado = 'verificando' | 'valido' | 'expirado' | 'invalido';
     `
 })
 export class RedefinirSenhaComponent implements OnInit {
+    readonly passwordToggleAccessibility = passwordToggleAccessibility;
     estado: Estado = 'verificando';
     mensagem = '';
     tipoMensagem: 'success' | 'error' = 'error';

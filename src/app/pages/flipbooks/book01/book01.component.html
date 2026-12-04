@@ -4,7 +4,7 @@
   <header class="relative ist-background rounded-b-[2.5rem] overflow-hidden mb-8">
     <div class="absolute inset-0 opacity-10 pointer-events-none bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-white via-transparent to-transparent"></div>
 
-    <div class="container mx-auto px-6 py-10 flex flex-col items-center text-center relative z-10">
+    <div class="institutional-container container mx-auto px-6 py-10 flex flex-col items-center text-center relative z-10">
 
           <!-- Link para a página inicial -->
           <a routerlink="/" href="/">
@@ -28,13 +28,11 @@
   </header>
 
   <!-- CONTEÚDO PRINCIPAL (LEITOR FLIPBOOK CENTRALIZADO COM MARGENS) -->
-  <main class="w-full max-w-[1400px] mx-auto px-3 sm:px-6 lg:px-8">
+  <main class="institutional-container w-full max-w-[1400px] mx-auto px-3 sm:px-6 lg:px-8">
     <div class="w-full bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700/80 p-3 sm:p-6 mb-12">
       <app-flipbook [pages]="book01" [showCover]="true"></app-flipbook>
     </div>
   </main>
 
-  <!-- RODAPÉ PADRÃO DO SITE -->
-  <footer-widget></footer-widget>
 
 </div>

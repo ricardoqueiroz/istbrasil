@@ -20,3 +20,48 @@
         .ist-background {
             box-shadow: 0 4px 20px -5px rgba(0, 0, 0, 0.1);
         }
+@media (width < 1024px) {
+    .location-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--institutional-inset);
+    }
+
+    .location-description,
+    .location-highlights {
+        gap: 12px;
+    }
+
+    .location-highlights {
+        margin-top: 0;
+    }
+
+    .location-highlights > div {
+        padding: 12px;
+    }
+
+    .location-highlights h3 {
+        margin: 0 0 6px;
+    }
+
+    .location-map-card {
+        --p-card-body-padding: var(--institutional-inset);
+    }
+
+    .location-map {
+        height: clamp(220px, 46vw, 340px);
+    }
+
+    .location-map iframe {
+        display: block;
+    }
+
+    .location-address {
+        padding: 0;
+    }
+
+    .location-pin {
+        flex-shrink: 0;
+        width: 40px;
+        height: 40px;
+    }
+}

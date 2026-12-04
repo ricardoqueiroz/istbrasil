@@ -48,8 +48,6 @@ export class LayoutService {
 
     private configUpdate = new Subject<layoutConfig>();
 
-    private overlayOpen = new Subject<any>();
-
     private menuSource = new Subject<MenuChangeEvent>();
 
     private resetSource = new Subject();
@@ -60,11 +58,9 @@ export class LayoutService {
 
     configUpdate$ = this.configUpdate.asObservable();
 
-    overlayOpen$ = this.overlayOpen.asObservable();
-
     theme = computed(() => (this.layoutConfig()?.darkTheme ? 'light' : 'dark'));
 
-    isSidebarActive = computed(() => this.layoutState().overlayMenuActive || this.layoutState().staticMenuMobileActive);
+    isSidebarActive = computed(() => !!(this.layoutState().overlayMenuActive || this.layoutState().staticMenuMobileActive || !this.layoutState().staticMenuDesktopInactive));
 
     isDarkTheme = computed(() => this.layoutConfig().darkTheme);
 
@@ -135,28 +131,36 @@ export class LayoutService {
         });
     }
 
-    onMenuToggle() {
-        if (this.isOverlay()) {
-            this.layoutState.update((prev) => ({ ...prev, overlayMenuActive: !this.layoutState().overlayMenuActive }));
-
-            if (this.layoutState().overlayMenuActive) {
-                this.overlayOpen.next(null);
-            }
+    onMenuToggle(): void {
+        if (this.isSidebarActive()) {
+            this.closeSidebar();
+            return;
         }
 
-        if (this.isDesktop()) {
-            this.layoutState.update((prev) => ({ ...prev, staticMenuDesktopInactive: !this.layoutState().staticMenuDesktopInactive }));
-        } else {
-            this.layoutState.update((prev) => ({ ...prev, staticMenuMobileActive: !this.layoutState().staticMenuMobileActive }));
+        const desktop = this.isDesktop();
+        const overlay = desktop && this.isOverlay();
+        this.layoutState.update((state) => ({
+            ...state,
+            overlayMenuActive: overlay,
+            staticMenuDesktopInactive: !desktop || overlay,
+            staticMenuMobileActive: !desktop
+        }));
+    }
 
-            if (this.layoutState().staticMenuMobileActive) {
-                this.overlayOpen.next(null);
-            }
+    closeSidebar(): void {
+        if (this.isSidebarActive()) {
+            this.layoutState.update((state) => ({
+                ...state,
+                overlayMenuActive: false,
+                staticMenuDesktopInactive: true,
+                staticMenuMobileActive: false,
+                menuHoverActive: false
+            }));
         }
     }
 
-    isDesktop() {
-        return window.innerWidth > 991;
+    isDesktop(): boolean {
+        return window.innerWidth >= 1024;
     }
 
     isMobile() {

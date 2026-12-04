@@ -1,7 +1,6 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { environment } from '../../../environments/environment';
-import { FooterWidget } from 'src/app/shared/footer';
 
 interface InstitutionalDocument {
   name: string;
@@ -11,7 +10,7 @@ interface InstitutionalDocument {
 @Component({
   selector: 'app-transparencia',
   standalone: true,
-  imports: [CommonModule, FooterWidget],
+  imports: [CommonModule],
   templateUrl: './transparencia.component.html',
   styleUrls: ['./transparencia.component.css']
 })

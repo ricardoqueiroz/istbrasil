@@ -6,7 +6,6 @@ import { ButtonModule } from 'primeng/button';
 import { Obra, ObraService } from '../../../services/obra.service';
 import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
-import { FooterWidget } from 'src/app/shared/footer';
 
 @Component({
     selector: 'app-obra',
@@ -15,8 +14,7 @@ import { FooterWidget } from 'src/app/shared/footer';
         CommonModule,
         TableModule,
         InputTextModule,
-        ButtonModule,
-        FooterWidget
+        ButtonModule
     ],
     templateUrl: './obra.component.html',
     styleUrls: ['./obra.component.scss']

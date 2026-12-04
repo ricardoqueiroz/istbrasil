@@ -5,7 +5,8 @@ import { Router, RouterModule } from '@angular/router';
     selector: 'footer-widget',
     standalone: true,
     imports: [RouterModule],
-    templateUrl: './footerwidget.html'
+    templateUrl: './footerwidget.html',
+    styleUrl: './footerwidget.css'
 })
 export class FooterWidget {
     constructor(public router: Router) {}

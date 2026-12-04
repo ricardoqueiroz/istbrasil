@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { Router, provideRouter } from '@angular/router';
 import { PerfilResponse } from '../../pages/perfil/models/perfil.model';
 import { PerfilService } from '../../pages/perfil/services/perfil.service';
@@ -58,6 +59,7 @@ describe('AppTopbar', () => {
             imports: [AppTopbar],
             providers: [
                 provideRouter([]),
+                provideNoopAnimations(),
                 { provide: PerfilService, useValue: perfilService }
             ]
         }).compileComponents();
@@ -125,4 +127,61 @@ describe('AppTopbar', () => {
         expect(authService.avisoEnvioVideosFoiAdiado(20)).toBeTrue();
         expect(navigate).not.toHaveBeenCalled();
     });
+    it('mostra as ações públicas e alterna os dois menus sem sobreposição', () => {
+        fixture.detectChanges();
+        const topbar: HTMLElement = fixture.nativeElement;
+        const navigation = topbar.querySelector<HTMLButtonElement>('.layout-menu-button')!;
+        const actions = topbar.querySelector<HTMLButtonElement>('.layout-topbar-menu-button')!;
+        const panel = topbar.querySelector<HTMLElement>('#institutional-actions')!;
+
+        navigation.click();
+        fixture.detectChanges();
+        expect(navigation.getAttribute('aria-expanded')).toBe('true');
+        expect(topbar.querySelector('#institutional-navigation')?.hasAttribute('inert')).toBeFalse();
+
+        actions.click();
+        fixture.detectChanges();
+        expect(navigation.getAttribute('aria-expanded')).toBe('false');
+        expect(actions.getAttribute('aria-expanded')).toBe('true');
+        expect(panel.hidden).toBeFalse();
+        expect(Array.from(panel.querySelectorAll('a'), (link) => link.textContent?.trim())).toEqual(['Calendário', 'Contato', 'Entrar']);
+
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+        fixture.detectChanges();
+        expect(panel.hidden).toBeTrue();
+        expect(actions.getAttribute('aria-expanded')).toBe('false');
+    });
+
+    it('usa o mesmo modelo de perfil para os concorrentes no painel compacto', () => {
+        authService.adiarAvisoEnvioVideos(20);
+        authService.usuario.set({ id_usuario: 20, id_tipo_usuario: 2, nome: 'Concorrente Teste', foto_url: null });
+        fixture.detectChanges();
+        component.toggleActions();
+        fixture.detectChanges();
+
+        const panel: HTMLElement = fixture.nativeElement.querySelector('#institutional-actions');
+        const actions = Array.from(panel.querySelectorAll('button'));
+        expect(actions.map((button) => button.textContent?.trim())).toEqual(['Perfil', 'Enviar Vídeos', 'Sair']);
+        const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+        actions[1].click();
+        fixture.detectChanges();
+
+        expect(panel.hidden).toBeTrue();
+        expect(navigate).toHaveBeenCalledOnceWith(['/cadastro/concorrente/videos']);
+    });
+
+    it('fecha o painel ao clicar fora e omite a ação de vídeos para o público externo autenticado', () => {
+        authService.definirUsuario({ id_usuario: 21, id_tipo_usuario: 3, nome: 'Usuário Externo', foto_url: null });
+        fixture.detectChanges();
+        component.toggleActions();
+        fixture.detectChanges();
+
+        const panel: HTMLElement = fixture.nativeElement.querySelector('#institutional-actions');
+        expect(Array.from(panel.querySelectorAll('button'), (button) => button.textContent?.trim())).toEqual(['Perfil', 'Sair']);
+
+        document.body.click();
+        fixture.detectChanges();
+        expect(panel.hidden).toBeTrue();
+    });
+
 });

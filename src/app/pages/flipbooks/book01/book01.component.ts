@@ -2,12 +2,11 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FlipbookComponent } from '../flipbook.component';
-import { FooterWidget } from 'src/app/shared/footer';
 
 @Component({
   selector: 'app-reader-page',
   standalone: true,
-  imports: [CommonModule, FlipbookComponent, FooterWidget],
+  imports: [CommonModule, FlipbookComponent],
   templateUrl: './book01.component.html',
   styleUrls: ['./book01.component.scss']
 })

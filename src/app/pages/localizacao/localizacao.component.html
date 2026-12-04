@@ -4,7 +4,7 @@
                 <!-- Elementos decorativos de fundo -->
                 <div class="absolute inset-0 opacity-10 pointer-events-none bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-emerald-500 via-transparent to-transparent"></div>
 
-                <div class="container mx-auto px-6 py-12 flex flex-col items-center text-center relative z-10">
+                <div class="institutional-container container mx-auto px-6 py-12 flex flex-col items-center text-center relative z-10">
 
                     <!-- Link para a página inicial -->
                     <a routerlink="/" href="/">
@@ -23,11 +23,11 @@
             </header>
 
             <!-- CONTEÚDO PRINCIPAL -->
-            <div class="container max-w-4xl mx-auto px-6 pb-12">
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+            <div class="institutional-container container max-w-4xl mx-auto px-6 pb-12">
+                <div class="location-grid grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
 
                     <!-- Coluna de Texto Institucional -->
-                    <div class="flex flex-col gap-6 animate-fade-in-left">
+                    <div class="location-description flex flex-col gap-6 animate-fade-in-left">
                         <div>
                             <h2 class="text-3xl font-bold text-emerald-800 mb-4 border-l-4 border-emerald-500 pl-4">
                                 Santarém: O Berço da Cultura Tapajônica
@@ -44,7 +44,7 @@
                         </div>
 
                         <!-- Destaques em Grid Menor -->
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                        <div class="location-highlights grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
                             <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-100">
                                 <i class="pi pi-compass text-2xl text-emerald-600 mb-2"></i>
                                 <h3 class="font-bold text-emerald-900">Localização Estratégica</h3>
@@ -59,11 +59,11 @@
                     </div>
 
                     <!-- Coluna do Mapa (Card PrimeNG) -->
-                    <div class="animate-fade-in-right">
+                    <div class="location-map-card animate-fade-in-right">
                         <p-card styleClass="shadow-xl overflow-hidden border-round-2xl">
                             <ng-template pTemplate="header">
                                 <!-- Google Maps Embed (Iframe responsivo) -->
-                                <div class="relative w-full h-80 bg-gray-200">
+                                <div class="location-map relative w-full h-80 bg-gray-200">
                                     <iframe
                                         width="100%"
                                         height="100%"
@@ -77,9 +77,9 @@
                                 </div>
                             </ng-template>
 
-                            <div class="p-4">
+                            <div class="location-address p-4">
                                 <div class="flex align-items-center gap-3 mb-4">
-                                    <div class="w-12 h-12 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600">
+                                    <div class="location-pin w-12 h-12 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600">
                                         <i class="pi pi-map-marker text-xl"></i>
                                     </div>
                                     <div>
@@ -117,6 +117,3 @@
                 </div>
             </div>
         </div>
-
-        <!-- FOOTER-WIDGET -->
-        <footer-widget></footer-widget>

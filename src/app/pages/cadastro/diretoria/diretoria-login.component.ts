@@ -1,3 +1,4 @@
+import { passwordToggleAccessibility } from 'src/app/shared/password-toggle-accessibility';
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -13,9 +14,9 @@ import { AuthService } from 'src/app/shared/auth.service';
     standalone: true,
     imports: [CommonModule, FormsModule, RouterLink, ButtonModule, CheckboxModule, InputTextModule, PasswordModule],
     template: `
-        <div class="flex items-center justify-center py-12 px-4">
-            <div class="w-full max-w-xl rounded-3xl border border-surface-200 bg-white p-8 shadow-2xl dark:border-surface-700 dark:bg-surface-900">
-                <div class="mb-8 text-center">
+        <div class="public-form public-form-shell flex items-center justify-center py-12 px-4">
+            <div class="public-form-card w-full max-w-xl rounded-3xl border border-surface-200 bg-white p-8 shadow-2xl dark:border-surface-700 dark:bg-surface-900">
+                <div class="public-form-heading mb-8 text-center">
                     <h1 class="text-3xl font-semibold text-surface-900 dark:text-white">Cadastro de Diretoria</h1>
                 </div>
 
@@ -39,8 +40,8 @@ import { AuthService } from 'src/app/shared/auth.service';
 
                     <div class="mb-5">
                         <label for="password" class="mb-2 block text-sm font-medium text-surface-700 dark:text-surface-200">Senha</label>
-                        <p-password
-                            id="password"
+                        <p-password [pt]="passwordToggleAccessibility"
+                            inputId="password"
                             name="password"
                             [(ngModel)]="password"
                             [toggleMask]="true"
@@ -52,9 +53,9 @@ import { AuthService } from 'src/app/shared/auth.service';
                         ></p-password>
                     </div>
 
-                    <div class="mb-5 flex items-center justify-between gap-3">
+                    <div class="public-form-options mb-5 flex items-center justify-between gap-3">
                         <label for="manterConectado" class="flex items-center gap-2 text-sm text-surface-700 dark:text-surface-200">
-                            <p-checkbox id="manterConectado" name="manterConectado" [(ngModel)]="manterConectado" [binary]="true"></p-checkbox>
+                            <p-checkbox inputId="manterConectado" name="manterConectado" [(ngModel)]="manterConectado" [binary]="true"></p-checkbox>
                             Manter Conectado?
                         </label>
                         <a routerLink="/esqueci-senha" class="text-sm font-medium text-primary hover:underline">Esqueci a senha</a>
@@ -87,6 +88,7 @@ import { AuthService } from 'src/app/shared/auth.service';
     `
 })
 export class DiretoriaLoginComponent {
+    readonly passwordToggleAccessibility = passwordToggleAccessibility;
     idTipoUsuario = '1';
     email = '';
     password = '';

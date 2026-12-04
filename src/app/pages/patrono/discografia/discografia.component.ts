@@ -4,12 +4,11 @@ import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
 import { Release, ReleasesService } from '../../../services/releases.service';
 import { HttpClientModule } from '@angular/common/http';
-import { FooterWidget } from 'src/app/shared/footer';
 
 @Component({
     selector: 'app-discografia',
     standalone: true,
-    imports: [CommonModule, TableModule, ButtonModule, HttpClientModule, FooterWidget],
+    imports: [CommonModule, TableModule, ButtonModule, HttpClientModule],
     templateUrl: './discografia.component.html',
     providers: [ReleasesService]
 })

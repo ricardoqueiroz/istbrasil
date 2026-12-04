@@ -10,8 +10,8 @@ type Estado = 'verificando' | 'sucesso' | 'expirado' | 'invalido' | 'erro';
     standalone: true,
     imports: [CommonModule, RouterLink, ButtonModule],
     template: `
-        <div class="flex items-center justify-center py-12 px-4">
-            <div class="w-full max-w-xl rounded-3xl border border-surface-200 bg-white p-8 text-center shadow-2xl dark:border-surface-700 dark:bg-surface-900">
+        <div class="public-form public-form-shell flex items-center justify-center py-12 px-4">
+            <div class="public-form-card w-full max-w-xl rounded-3xl border border-surface-200 bg-white p-8 text-center shadow-2xl dark:border-surface-700 dark:bg-surface-900">
                 <h1 class="mb-6 text-3xl font-semibold text-surface-900 dark:text-white">Confirmação de E-mail</h1>
 
                 <div *ngIf="estado === 'verificando'" class="text-surface-600 dark:text-surface-300">

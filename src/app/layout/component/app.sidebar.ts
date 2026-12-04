@@ -1,14 +1,15 @@
-import { Component, ElementRef } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { AppMenu } from './app.menu';
 
 @Component({
     selector: 'app-sidebar',
     standalone: true,
     imports: [AppMenu],
-    template: ` <div class="layout-sidebar">
+    template: ` <nav id="institutional-navigation" class="layout-sidebar" aria-label="Navegação institucional"
+        [class.is-open]="open" [attr.inert]="open ? null : ''">
         <app-menu></app-menu>
-    </div>`
+    </nav>`
 })
 export class AppSidebar {
-    constructor(public el: ElementRef) {}
+    @Input() open = false;
 }

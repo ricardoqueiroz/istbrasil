@@ -1,3 +1,4 @@
+import { passwordToggleAccessibility } from 'src/app/shared/password-toggle-accessibility';
 import { CommonModule, Location } from '@angular/common';
 import { Component, Injector, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -52,9 +53,9 @@ const UFS: UfOption[] = [
     standalone: true,
     imports: [CommonModule, FormsModule, RouterLink, ButtonModule, DialogModule, InputTextModule, PasswordModule, SelectModule, InputMaskModule, DatePickerModule],
     template: `
-        <div class="flex items-center justify-center py-12 px-4">
-            <div class="w-full max-w-2xl rounded-3xl border border-surface-200 bg-white p-8 shadow-2xl dark:border-surface-700 dark:bg-surface-900">
-                <div class="mb-8 text-center">
+        <div class="public-form public-form-shell flex items-center justify-center py-12 px-4">
+            <div class="public-form-card w-full max-w-2xl rounded-3xl border border-surface-200 bg-white p-8 shadow-2xl dark:border-surface-700 dark:bg-surface-900">
+                <div class="public-form-heading mb-8 text-center">
                     <h1 class="text-3xl font-semibold text-surface-900 dark:text-white">{{ tituloCadastro }}</h1>
                     <p class="mt-2 text-sm text-surface-500">Etapa {{ step }} de {{ totalEtapasVisiveis }}</p>
                 </div>
@@ -71,17 +72,17 @@ const UFS: UfOption[] = [
                 <form *ngIf="step === 1" (ngSubmit)="confirmarPasso1()" novalidate>
                     <div class="mb-5">
                         <label for="nome" class="mb-2 block text-sm font-medium text-surface-700 dark:text-surface-200">Nome completo</label>
-                        <input id="nome" pInputText type="text" name="nome" [(ngModel)]="nome" placeholder="Seu nome completo" class="w-full" required />
+                        <input id="nome" pInputText type="text" name="nome" autocomplete="name" [(ngModel)]="nome" placeholder="Seu nome completo" class="w-full" required />
                     </div>
 
                     <div class="mb-5">
                         <label for="email" class="mb-2 block text-sm font-medium text-surface-700 dark:text-surface-200">E-mail</label>
-                        <input id="email" pInputText type="email" name="email" [(ngModel)]="email" placeholder="seuemail@exemplo.com" class="w-full" required />
+                        <input id="email" pInputText type="email" name="email" autocomplete="email" [(ngModel)]="email" placeholder="seuemail@exemplo.com" class="w-full" required />
                     </div>
 
                     <div class="mb-5">
                         <label for="confirmarEmail" class="mb-2 block text-sm font-medium text-surface-700 dark:text-surface-200">Confirme o e-mail</label>
-                        <input id="confirmarEmail" pInputText type="email" name="confirmarEmail" [(ngModel)]="confirmarEmail" placeholder="Digite o e-mail novamente" class="w-full" required />
+                        <input id="confirmarEmail" pInputText type="email" name="confirmarEmail" autocomplete="email" [(ngModel)]="confirmarEmail" placeholder="Digite o e-mail novamente" class="w-full" required />
                     </div>
 
                     <button pButton type="submit" label="Confirmar e Continuar" class="w-full" [disabled]="isLoading"></button>
@@ -94,7 +95,7 @@ const UFS: UfOption[] = [
 
                 <!-- Passo 2: dados completos -->
                 <form *ngIf="step === 2" (ngSubmit)="finalizarCadastro()" novalidate>
-                    <div class="mb-5 rounded-md bg-surface-100 dark:bg-surface-800 px-3 py-2 text-sm text-surface-600 dark:text-surface-300">
+                    <div class="public-form-summary mb-5 rounded-md bg-surface-100 dark:bg-surface-800 px-3 py-2 text-sm text-surface-600 dark:text-surface-300">
                         <strong>{{ nome }}</strong> &lt;{{ email }}&gt;
                         <button type="button" class="ml-2 text-primary hover:underline" (click)="voltarPasso1()">alterar</button>
                     </div>
@@ -102,17 +103,17 @@ const UFS: UfOption[] = [
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
                         <div>
                             <label for="cpf" class="mb-2 block text-sm font-medium text-surface-700 dark:text-surface-200">CPF</label>
-                            <p-inputMask id="cpf" name="cpf" [(ngModel)]="cpf" mask="999.999.999-99" placeholder="000.000.000-00" styleClass="w-full" [required]="true"></p-inputMask>
+                            <p-inputMask inputId="cpf" name="cpf" [(ngModel)]="cpf" mask="999.999.999-99" placeholder="000.000.000-00" styleClass="w-full" [required]="true"></p-inputMask>
                         </div>
                         <div>
                             <label for="telefone" class="mb-2 block text-sm font-medium text-surface-700 dark:text-surface-200">Celular</label>
-                            <p-inputMask id="telefone" name="telefone" [(ngModel)]="telefoneCelular" mask="(99) 99999-9999" placeholder="(00) 00000-0000" styleClass="w-full" [required]="true"></p-inputMask>
+                            <p-inputMask inputId="telefone" name="telefone" autocomplete="tel-national" [(ngModel)]="telefoneCelular" mask="(99) 99999-9999" placeholder="(00) 00000-0000" styleClass="w-full" [required]="true"></p-inputMask>
                         </div>
                     </div>
 
                     <div *ngIf="usaCargo" class="mb-5">
-                        <label for="cargo" class="mb-2 block text-sm font-medium text-surface-700 dark:text-surface-200">Cargo na Diretoria</label>
-                        <p-select id="cargo" name="cargo" [(ngModel)]="idCargo" [options]="cargos" optionLabel="nome_cargo" optionValue="id_cargo" placeholder="Selecione o cargo" styleClass="w-full" [required]="true"></p-select>
+                        <label id="cargo-label" for="cargo" class="mb-2 block text-sm font-medium text-surface-700 dark:text-surface-200">Cargo na Diretoria</label>
+                        <p-select inputId="cargo" ariaLabelledBy="cargo-label" name="cargo" [(ngModel)]="idCargo" [options]="cargos" optionLabel="nome_cargo" optionValue="id_cargo" placeholder="Selecione o cargo" styleClass="w-full" [required]="true"></p-select>
                     </div>
 
                     <div class="mb-5">
@@ -122,17 +123,17 @@ const UFS: UfOption[] = [
 
                     <div class="mb-5">
                         <label for="dataNascimento" class="mb-2 block text-sm font-medium text-surface-700 dark:text-surface-200">Data de Nascimento</label>
-                        <p-datepicker id="dataNascimento" name="dataNascimento" [(ngModel)]="dataNascimentoSelecionada" (input)="formatarEntradaDataNascimento($event)" (ngModelChange)="atualizarDataNascimento($event)" dateFormat="dd/mm/yy" [showIcon]="true" [maxDate]="hoje" placeholder="dd/mm/aaaa" styleClass="w-full" [required]="true"></p-datepicker>
+                        <p-datepicker inputId="dataNascimento" name="dataNascimento" [(ngModel)]="dataNascimentoSelecionada" (input)="formatarEntradaDataNascimento($event)" (ngModelChange)="atualizarDataNascimento($event)" dateFormat="dd/mm/yy" [showIcon]="true" [maxDate]="hoje" placeholder="dd/mm/aaaa" styleClass="w-full" [required]="true"></p-datepicker>
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
                         <div>
                             <label for="senha" class="mb-2 block text-sm font-medium text-surface-700 dark:text-surface-200">Senha</label>
-                            <p-password id="senha" name="senha" [(ngModel)]="senha" [toggleMask]="true" styleClass="w-full" inputStyleClass="w-full" placeholder="Mínimo 8 caracteres"></p-password>
+                            <p-password [pt]="passwordToggleAccessibility" inputId="senha" name="senha" [(ngModel)]="senha" [toggleMask]="true" styleClass="w-full" inputStyleClass="w-full" placeholder="Mínimo 8 caracteres" autocomplete="new-password"></p-password>
                         </div>
                         <div>
                             <label for="confirmarSenha" class="mb-2 block text-sm font-medium text-surface-700 dark:text-surface-200">Confirme a senha</label>
-                            <p-password id="confirmarSenha" name="confirmarSenha" [(ngModel)]="confirmarSenha" [toggleMask]="true" [feedback]="false" styleClass="w-full" inputStyleClass="w-full" placeholder="Repita a senha"></p-password>
+                            <p-password [pt]="passwordToggleAccessibility" inputId="confirmarSenha" name="confirmarSenha" [(ngModel)]="confirmarSenha" [toggleMask]="true" [feedback]="false" styleClass="w-full" inputStyleClass="w-full" placeholder="Repita a senha" autocomplete="new-password"></p-password>
                         </div>
                     </div>
 
@@ -140,11 +141,11 @@ const UFS: UfOption[] = [
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
                         <div>
                             <label for="cep" class="mb-2 block text-sm text-surface-600 dark:text-surface-300">CEP</label>
-                            <p-inputMask id="cep" name="cep" [(ngModel)]="cep" mask="99999-999" placeholder="00000-000" styleClass="w-full" (onComplete)="consultarCep()"></p-inputMask>
+                            <p-inputMask inputId="cep" name="cep" autocomplete="postal-code" [(ngModel)]="cep" mask="99999-999" placeholder="00000-000" styleClass="w-full" (onComplete)="consultarCep()"></p-inputMask>
                         </div>
                         <div class="md:col-span-2">
                             <label for="logradouro" class="mb-2 block text-sm text-surface-600 dark:text-surface-300">Logradouro</label>
-                            <input id="logradouro" pInputText type="text" name="logradouro" [(ngModel)]="logradouro" class="w-full" />
+                            <input id="logradouro" pInputText type="text" name="logradouro" autocomplete="address-line1" [(ngModel)]="logradouro" class="w-full" />
                         </div>
                         <div>
                             <label for="numero" class="mb-2 block text-sm text-surface-600 dark:text-surface-300">Número</label>
@@ -152,19 +153,19 @@ const UFS: UfOption[] = [
                         </div>
                         <div>
                             <label for="complemento" class="mb-2 block text-sm text-surface-600 dark:text-surface-300">Complemento</label>
-                            <input id="complemento" pInputText type="text" name="complemento" [(ngModel)]="complemento" class="w-full" />
+                            <input id="complemento" pInputText type="text" name="complemento" autocomplete="address-line2" [(ngModel)]="complemento" class="w-full" />
                         </div>
                         <div>
                             <label for="bairro" class="mb-2 block text-sm text-surface-600 dark:text-surface-300">Bairro</label>
-                            <input id="bairro" pInputText type="text" name="bairro" [(ngModel)]="bairro" class="w-full" />
+                            <input id="bairro" pInputText type="text" name="bairro" autocomplete="address-level3" [(ngModel)]="bairro" class="w-full" />
                         </div>
                         <div>
                             <label for="cidade" class="mb-2 block text-sm text-surface-600 dark:text-surface-300">Cidade</label>
-                            <input id="cidade" pInputText type="text" name="cidade" [(ngModel)]="cidade" class="w-full" [disabled]="cidadeBloqueada" />
+                            <input id="cidade" pInputText type="text" name="cidade" autocomplete="address-level2" [(ngModel)]="cidade" class="w-full" [disabled]="cidadeBloqueada" />
                         </div>
                         <div>
-                            <label for="uf" class="mb-2 block text-sm text-surface-600 dark:text-surface-300">UF</label>
-                            <p-select id="uf" name="uf" [(ngModel)]="uf" [options]="ufs" optionLabel="label" optionValue="value" placeholder="UF" styleClass="w-full" [disabled]="ufBloqueada"></p-select>
+                            <label id="uf-label" for="uf" class="mb-2 block text-sm text-surface-600 dark:text-surface-300">UF</label>
+                            <p-select inputId="uf" ariaLabelledBy="uf-label" name="uf" [(ngModel)]="uf" [options]="ufs" optionLabel="label" optionValue="value" placeholder="UF" styleClass="w-full" [disabled]="ufBloqueada"></p-select>
                         </div>
                     </div>
 
@@ -189,8 +190,8 @@ const UFS: UfOption[] = [
 
                     <ng-container *ngIf="tipoCadastro === 'concorrente'">
                         <div class="mb-5">
-                            <label for="obra1" class="mb-2 block text-sm font-medium text-surface-700 dark:text-surface-200">Primeira obra</label>
-                            <p-select id="obra1" name="obra1" [options]="obraPrincipal ? [obraPrincipal] : []" optionLabel="titulo" optionValue="idObra" [ngModel]="obraPrincipal?.idObra ?? null" [disabled]="true" placeholder="Obra principal" styleClass="w-full"></p-select>
+                            <label id="obra1-label" for="obra1" class="mb-2 block text-sm font-medium text-surface-700 dark:text-surface-200">Primeira obra</label>
+                            <p-select inputId="obra1" ariaLabelledBy="obra1-label" name="obra1" [options]="obraPrincipal ? [obraPrincipal] : []" optionLabel="titulo" optionValue="idObra" [ngModel]="obraPrincipal?.idObra ?? null" [disabled]="true" placeholder="Obra principal" styleClass="w-full"></p-select>
                         </div>
 
                         <div class="mb-5">
@@ -202,8 +203,8 @@ const UFS: UfOption[] = [
                         </div>
 
                         <div class="mb-5">
-                            <label for="obra2" class="mb-2 block text-sm font-medium text-surface-700 dark:text-surface-200">Segunda obra</label>
-                            <p-select id="obra2" name="obra2" [options]="obrasSecundarias" optionLabel="titulo" optionValue="idObra" [(ngModel)]="segundaObraSelecionada" styleClass="w-full"></p-select>
+                            <label id="obra2-label" for="obra2" class="mb-2 block text-sm font-medium text-surface-700 dark:text-surface-200">Segunda obra</label>
+                            <p-select inputId="obra2" ariaLabelledBy="obra2-label" name="obra2" [options]="obrasSecundarias" optionLabel="titulo" optionValue="idObra" [(ngModel)]="segundaObraSelecionada" styleClass="w-full"></p-select>
                             <p class="mt-1 text-xs text-surface-500">As opções de obras serão disponibilizadas após a criação do endpoint correspondente.</p>
                         </div>
 
@@ -226,7 +227,7 @@ const UFS: UfOption[] = [
         </div>
 
         <p-dialog header="Entrar com cadastro existente" [(visible)]="dialogLoginExistenteVisivel" [modal]="true" [closable]="!autenticandoContaExistente" [style]="{ width: 'min(92vw, 32rem)' }">
-            <form (ngSubmit)="autenticarContaExistente()" novalidate>
+            <form class="public-form" (ngSubmit)="autenticarContaExistente()" novalidate>
                 <p class="mb-5 text-sm text-surface-600 dark:text-surface-300">Informe as credenciais da sua conta no Instituto Sebastião Tapajós.</p>
                 <div class="mb-4">
                     <label for="emailContaExistente" class="mb-2 block text-sm font-medium text-surface-700 dark:text-surface-200">E-mail</label>
@@ -234,7 +235,7 @@ const UFS: UfOption[] = [
                 </div>
                 <div>
                     <label for="senhaContaExistente" class="mb-2 block text-sm font-medium text-surface-700 dark:text-surface-200">Senha</label>
-                    <p-password id="senhaContaExistente" name="senhaContaExistente" [(ngModel)]="senhaLoginExistente" [toggleMask]="true" [feedback]="false" styleClass="w-full" inputStyleClass="w-full" autocomplete="current-password"></p-password>
+                    <p-password [pt]="passwordToggleAccessibility" inputId="senhaContaExistente" name="senhaContaExistente" [(ngModel)]="senhaLoginExistente" [toggleMask]="true" [feedback]="false" styleClass="w-full" inputStyleClass="w-full" autocomplete="current-password"></p-password>
                 </div>
                 <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-end">
                     <button pButton type="button" label="Cancelar" class="p-button-outlined" (click)="dialogLoginExistenteVisivel = false" [disabled]="autenticandoContaExistente"></button>
@@ -287,6 +288,7 @@ const UFS: UfOption[] = [
     `
 })
 export class CadastroComponent implements OnInit {
+    readonly passwordToggleAccessibility = passwordToggleAccessibility;
     private readonly injector = inject(Injector);
     isLoading = false;
     private cargosSolicitados = false;
